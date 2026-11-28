@@ -9,7 +9,7 @@
       "project": ["src/**", "test/**"]
     },
     "apps/worker": {
-      "entry": ["src/index.ts", "bin/start.ts"],
+      "entry": ["src/index.ts", "bin/*.ts"],
       "project": ["src/**", "test/**", "bin/**"]
     },
     "packages/agent": {
