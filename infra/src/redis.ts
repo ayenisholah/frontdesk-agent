@@ -57,7 +57,7 @@ export function createRedis({ stack, config, networking, key }: DataContext) {
   Validations.of(credential).acknowledge({
     id: "AwsSolutions-SMG4",
     reason:
-      "Redis AUTH rotation must coordinate cache and consumers. No consumers are deployed; coordinated rotation is required before live deployment.",
+      "Managed rotation cannot replace consumers. Coordinated rotation runs through the manual maintenance workflow (ADR 0019).",
   });
   return { cache, credential };
 }

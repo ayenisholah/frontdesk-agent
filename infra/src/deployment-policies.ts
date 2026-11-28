@@ -17,6 +17,13 @@ export function grantReleaseAccess(ctx: AccessContext) {
       resources: [runtime.stack.stackId],
     }),
   );
+  // Metadata only: a release refuses to start while a Redis rotation is incomplete.
+  github.addToPolicy(
+    new iam.PolicyStatement({
+      actions: ["secretsmanager:DescribeSecret"],
+      resources: [runtime.data.credential.secretArn],
+    }),
+  );
   github.addToPolicy(
     new iam.PolicyStatement({
       actions: ["cloudformation:UpdateStack"],

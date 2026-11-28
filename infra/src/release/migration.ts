@@ -7,7 +7,8 @@ const launch = z.object({
   failures: z.array(z.unknown()).default([]),
   tasks: z.array(z.object({ taskArn: z.string() })).default([]),
 });
-const status = z.object({
+/** A DescribeTasks reply, shared with the rotation probe. */
+export const taskStatus = z.object({
   failures: z.array(z.unknown()).default([]),
   tasks: z
     .array(
@@ -72,7 +73,7 @@ async function migrationFinished(
   cluster: string,
   arn: string,
 ) {
-  const result = status.parse(await send(new DescribeTasksCommand({ cluster, tasks: [arn] })));
+  const result = taskStatus.parse(await send(new DescribeTasksCommand({ cluster, tasks: [arn] })));
   if (result.failures.length) throw new Error("Migration task unavailable");
   const task = result.tasks[0];
   if (!task || task.lastStatus !== "STOPPED") return false;

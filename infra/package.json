@@ -8,9 +8,12 @@
   },
   "dependencies": {
     "@aws-sdk/client-cloudformation": "^3.1164.0",
+    "@aws-sdk/client-cloudwatch": "^3.1164.0",
     "@aws-sdk/client-ecr": "^3.1164.0",
     "@aws-sdk/client-ecs": "^3.1164.0",
     "@aws-sdk/client-elastic-load-balancing-v2": "^3.1164.0",
+    "@aws-sdk/client-elasticache": "^3.1164.0",
+    "@aws-sdk/client-secrets-manager": "^3.1164.0",
     "@aws-sdk/client-sts": "^3.1164.0",
     "aws-cdk-lib": "^2.275.0",
     "cdk-nag": "^3.0.2",

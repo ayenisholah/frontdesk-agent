@@ -23,8 +23,10 @@ const external = [
   ),
 ];
 await build({
-  entryPoints: [worker ? "apps/worker/bin/start.ts" : "apps/api/src/server.ts"],
-  outfile: worker ? "apps/worker/dist/start.js" : "apps/api/dist/server.js",
+  entryPoints: worker
+    ? ["apps/worker/bin/start.ts", "apps/worker/bin/redis-probe.ts"]
+    : ["apps/api/src/server.ts"],
+  outdir: worker ? "apps/worker/dist" : "apps/api/dist",
   bundle: true,
   platform: "node",
   format: "esm",

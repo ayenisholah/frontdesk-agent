@@ -1,3 +1,7 @@
+import { connect } from "./aws";
+import { SecretsManagerClient, DescribeSecretCommand } from "@aws-sdk/client-secrets-manager";
+import { assertNoMaintenance } from "../src/rotation/secrets";
+import { parseRotationTarget } from "../src/rotation/config";
 import { execFileSync } from "node:child_process";
 import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
@@ -10,10 +14,8 @@ import {
   ListTasksCommand,
 } from "@aws-sdk/client-ecs";
 import { ECRClient, DescribeImagesCommand, DescribeRepositoriesCommand } from "@aws-sdk/client-ecr";
-import { STSClient, GetCallerIdentityCommand } from "@aws-sdk/client-sts";
 import { ElasticLoadBalancingV2Client } from "@aws-sdk/client-elastic-load-balancing-v2";
 import { parseDeploymentConfig } from "../src/release/config";
-import { assertAccount } from "../src/release/trust";
 import { createStackAdapter } from "../src/release/stack";
 import { createMigration } from "../src/release/migration";
 import { createPublisher } from "../src/release/images";
@@ -22,15 +24,7 @@ import { runRelease, recoverRelease } from "../src/release/runner";
 import type { Manifest } from "../src/release/types";
 async function main() {
   const config = parseDeploymentConfig(process.env);
-  const options = {
-    region: config.region,
-    maxAttempts: 2,
-    requestHandler: { requestTimeout: 10_000, connectionTimeout: 5_000 },
-  };
-  assertAccount(
-    await new STSClient(options).send(new GetCallerIdentityCommand({})),
-    config.account,
-  );
+  const options = await connect(config);
   const cfn = new CloudFormationClient(options),
     ecs = new ECSClient(options),
     ecr = new ECRClient(options),
@@ -45,7 +39,18 @@ async function main() {
   );
   const ports = {
     target: `${config.account}/${config.stack}`,
-    inspect: stack.inspect,
+    inspect: async () => {
+      const target = parseRotationTarget(
+        await cfn.send(new DescribeStacksCommand({ StackName: config.stack })),
+        config.account,
+      );
+      assertNoMaintenance(
+        await new SecretsManagerClient(options).send(
+          new DescribeSecretCommand({ SecretId: target.secret }),
+        ),
+      );
+      return stack.inspect();
+    },
     update: stack.update,
     publish: createPublisher({
       config,
