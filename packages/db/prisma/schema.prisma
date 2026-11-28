@@ -53,6 +53,8 @@ enum BookingStatus {
 enum PaymentStatus {
   pending
   paid
+  /// Paid after the booking was already cancelled; the owner decides on a refund.
+  paid_late
   expired
   failed
 }
@@ -91,6 +93,7 @@ model Business {
   conversations Conversation[]
   holds         Hold[]
   bookings      Booking[]
+  payments      Payment[]
 }
 
 model Service {
@@ -243,8 +246,10 @@ model Booking {
   @@index([status, depositDueAt])
 }
 
+/// One Stripe Checkout session for a booking's deposit. The amount is copied from the booking (GR-1).
 model Payment {
   id              String        @id @default(uuid()) @db.Uuid
+  businessId      String        @db.Uuid
   bookingId       String        @db.Uuid
   stripeSessionId String        @unique
   amountCents     Int
@@ -254,9 +259,33 @@ model Payment {
   createdAt       DateTime      @default(now()) @db.Timestamptz
   updatedAt       DateTime      @updatedAt @db.Timestamptz
 
-  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  booking  Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
-  @@index([bookingId])
+  @@index([businessId, bookingId])
+}
+
+/// Verified Stripe events, stored once by event id (NFR-2). Holds identifiers only: never the raw
+/// payload, customer details or card data. The payments worker validates the tenant against Payment.
+model PaymentEvent {
+  stripeEventId     String    @id
+  type              String
+  sessionId         String?
+  /// Stripe's payment_status on the session when the event was created.
+  paymentStatus     String?
+  /// From session metadata; unverified until matched to a Payment in the same business.
+  businessId        String?   @db.Uuid
+  state             String    @default("pending")
+  attempts          Int       @default(0)
+  leaseUntil        DateTime? @db.Timestamptz
+  nextAttemptAt     DateTime  @default(now()) @db.Timestamptz
+  finishedAt        DateTime? @db.Timestamptz
+  reason            String?
+  providerCreatedAt DateTime  @db.Timestamptz
+  receivedAt        DateTime  @default(now()) @db.Timestamptz
+
+  @@index([state, nextAttemptAt])
+  @@index([sessionId])
 }
 
 /// One per inbound customer turn (NFR-6).
