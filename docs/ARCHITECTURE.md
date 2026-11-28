@@ -41,12 +41,14 @@ Stripe's webhook follows the same pattern: only the payments worker can move a b
 apps/api ─────┐
 apps/worker ──┼──► packages/agent ──► packages/core
 apps/dashboard┘    packages/channels
+                   packages/payments ─► Stripe SDK
                    packages/db ─────► packages/core
 ```
 
 - `packages/core` is pure domain logic: no I/O, and its only runtime dependency is Zod.
 - Packages never import apps, and apps never import each other.
 - Workspaces import each other through their entry point only.
+- Only `packages/payments` imports the Stripe SDK; everything else uses its `PaymentProvider` port ([ADR 0020](adr/0020-stripe-deposits.md)).
 
 `npm run check:deps` enforces these rules. See `.dependency-cruiser.cjs`.
 

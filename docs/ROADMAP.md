@@ -13,7 +13,7 @@ Work is organised into milestones. Each one closes named requirement IDs and end
 | M2 | Agent core | In progress |
 | M3 | WhatsApp | In progress |
 | M4 | AWS platform | In progress |
-| M5 | Deposits | Planned |
+| M5 | Deposits | In progress |
 | M6 | Reminders and handoff | Planned |
 | M7 | Owner dashboard | Planned |
 | M8 | Eval suite | Planned |
@@ -57,6 +57,8 @@ The CDK workspace, retained image repositories, configuration validation and off
 - **Done when:** a merge to `main` deploys to ECS, a failed release rolls back, and the live WhatsApp test number replies.
 
 ## M5: Deposits
+
+Implemented: the payments foundation ([ADR 0020](adr/0020-stripe-deposits.md)). A tenant-scoped `Payment` with at most one open session per booking, a durable `PaymentEvent` inbox, and `packages/payments` with the `PaymentProvider` port, a Stripe Checkout adapter, SDK-verified webhook parsing reduced to identifiers, and an in-memory fake. The deposit tool, webhook route, payments worker and hold-expiry job remain planned. Live test-card acceptance needs Stripe sandbox keys.
 
 - **Closes:** FR-PY-1, FR-PY-2, FR-PY-3, GR-1, GR-3, NFR-2
 - **Build:** the `create_deposit_link` tool (amount from config, hold id in metadata); a Stripe webhook with signature check and event-id idempotency; a payments worker that is the only path to `confirmed`; a hold-expiry job.

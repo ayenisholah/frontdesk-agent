@@ -8,7 +8,7 @@ This records how data is meant to be handled. It isn't legal advice. Applicable 
 | --- | --- | --- | --- |
 | Customer personal data | Phone number, name | `Customer` | Never in logs |
 | Customer content | Message bodies, tool inputs and outputs | `Message`, `AgentStep` | Never in logs; retention below |
-| Payment references | Stripe ids, amounts | `Payment` | Card data never reaches us; Stripe holds it |
+| Payment references | Stripe session and event ids, amounts, payment status | `Payment`, `PaymentEvent` | Card data and Checkout customer details never reach us; webhook payloads are reduced to identifiers before storage |
 | Business config | Services, prices, hours, FAQ | `Business`, `Service`, `OpeningHours` | Editable by the owner |
 | Credentials | Provider tokens, database passwords | Secrets Manager (AWS target) | Never in the repository or logs |
 
