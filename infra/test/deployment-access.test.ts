@@ -3,18 +3,43 @@ import { expect, it } from "vitest";
 import { createFoundation } from "../src/app";
 import { parseInfraConfig } from "../src/config";
 import runtimeFixture from "../config/runtime.example.json";
-it("limits OIDC to the immutable production subject and avoids secret or infrastructure administration", () => {
+function policy(template: Template, role: string) {
+  const [resource] = Object.values(
+    template.findResources("AWS::IAM::Policy", {
+      Properties: {
+        Roles: [
+          {
+            Ref: Object.keys(
+              template.findResources("AWS::IAM::Role", { Properties: { RoleName: role } }),
+            )[0],
+          },
+        ],
+      },
+    }),
+  );
+  return JSON.stringify(resource);
+}
+it("limits OIDC to immutable environment subjects and keeps secret access to maintenance", () => {
   const config = parseInfraConfig({ ...runtimeFixture, deployment: { enabled: true } });
   const { access } = createFoundation(config);
   const template = Template.fromStack(access!);
   const text = JSON.stringify(template.toJSON());
-  expect(text).toContain(
-    "repo:ayenisholah@49761315/frontdesk-agent@1441751147:environment:production",
-  );
-  expect(text).not.toContain("secretsmanager:GetSecretValue");
+  for (const environment of ["production", "maintenance"])
+    expect(text).toContain(
+      `repo:ayenisholah@49761315/frontdesk-agent@1441751147:environment:${environment}`,
+    );
+  const release = policy(template, "frontdesk-pilot-github-release");
+  expect(release).toContain("secretsmanager:DescribeSecret");
+  expect(release).not.toContain("secretsmanager:GetSecretValue");
+  expect(release).not.toContain("elasticache:");
+  const maintenance = policy(template, "frontdesk-pilot-github-maintenance");
+  expect(maintenance).toContain("secretsmanager:PutSecretValue");
+  expect(maintenance).toContain("elasticache:ModifyReplicationGroup");
+  expect(maintenance).not.toContain("cloudformation:UpdateStack");
+  expect(maintenance).not.toContain("ecr:");
   expect(text).not.toContain("iam:CreateRole");
   expect(text).not.toContain("cloudformation:CreateStack");
-  template.resourceCountIs("AWS::IAM::Role", 2);
+  template.resourceCountIs("AWS::IAM::Role", 3);
   template.resourceCountIs("Custom::AWSCDKOpenIdConnectProvider", 0);
 }, 30_000);
 it("imports an existing provider and rejects deployment access without runtime or matching account", () => {
