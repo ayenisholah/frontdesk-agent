@@ -26,7 +26,15 @@ module.exports = {
       name: "core-depends-on-nothing-internal",
       severity: "error",
       from: { path: "^packages/core/src" },
-      to: { path: "^(apps|packages/(agent|channels|db))/" },
+      to: { path: "^(apps|packages/(?!core/))" },
+    },
+    {
+      name: "stripe-sdk-only-in-payments",
+      comment:
+        "Stripe is reached only through the PaymentProvider port in packages/payments (ADR 0020).",
+      severity: "error",
+      from: { pathNot: "^packages/payments/" },
+      to: { path: "node_modules/stripe/" },
     },
     {
       name: "packages-do-not-import-apps",
