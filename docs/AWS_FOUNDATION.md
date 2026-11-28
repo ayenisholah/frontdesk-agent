@@ -65,7 +65,7 @@ Exceptions are attached to individual resources and written into template metada
 | --- | --- | --- |
 | RDS3 / AEC4 | Postgres / Redis | Owner-selected single-node pilot, without automatic failover |
 | RDS11 / AEC5 | Postgres / Redis | Standard ports are limited to API/worker security groups, with TLS and authentication |
-| SMG4 | Redis credential | Rotation must coordinate the cache token and consumers; implement it before live deployment |
+| SMG4 | Redis credential | Managed rotation can't replace consumers; coordinated rotation runs through the manual maintenance workflow ([ADR 0019](adr/0019-coordinated-redis-rotation.md)) |
 | CloudFormation W3010 | Postgres | The explicit zone comes from validated configuration; offline synthesis cannot query account zones |
 
 These exceptions do not permit public data access, unencrypted storage or plaintext
@@ -76,7 +76,6 @@ rebuilds due work. A shared-zone or NAT outage can interrupt the pilot.
 
 This feature makes no account changes. The next feature must verify account and
 regional capacity/version availability, review current costs and bootstrap/diff,
-then complete coordinated
-Redis credential rotation and activation of the prepared OIDC deployment,
-rollback and alarms. Do not remove the legacy server or enable provider traffic
+then activate the prepared OIDC deployment, rollback, alarms and the
+Redis rotation workflow, and run each once as a drill. Do not remove the legacy server or enable provider traffic
 until cutover and real-phone acceptance succeed.

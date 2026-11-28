@@ -91,7 +91,7 @@ filesystem; it is not a long-running service.
    require migration success before changing service images. Runtime grants
    must be refreshed after every migration.
 
-Manual GitHub OIDC deployment automation is now prepared but disabled; see [deployment automation](AWS_DEPLOYMENT.md). Operational alarms, cost reporting, coordinated Redis rotation and live rollback/acceptance drills remain planned. Ordinary CI has no AWS credentials or cloud write permissions.
+Manual GitHub OIDC deployment automation is now prepared but disabled; see [deployment automation](AWS_DEPLOYMENT.md). Operational alarms and coordinated Redis rotation are prepared as disabled code; cost reporting and live rollback, rotation and acceptance drills remain planned. Ordinary CI has no AWS credentials or cloud write permissions.
 
 ## Failure and rotation procedures
 
@@ -104,9 +104,9 @@ healthy deployment exists; first deployment has no healthy release to restore.
 Runtime password replacement requires a maintenance window: disable/drain
 processing, stop tasks, update the secret, run the migration/bootstrap task to
 apply the password, and replace tasks before checking readiness. A secret
-update alone does not change PostgreSQL or running containers. Redis rotation
-needs a separately implemented coordinated token/consumer procedure; never
-rotate its Secrets Manager value alone.
+update alone does not change PostgreSQL or running containers. Redis rotation uses the
+coordinated maintenance workflow in [operations](OPERATIONS.md#redis-credential-rotation);
+never rotate its Secrets Manager value alone.
 
 ## Security exceptions
 

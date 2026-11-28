@@ -3,8 +3,9 @@
 M4.3 implements deployment automation as code. No AWS stacks, IAM roles,
 GitHub environment rules or deployment variables have been provisioned by this
 milestone. Live messaging and Bedrock remain disabled. Full M4 acceptance still
-requires operational alarms, coordinated credential rotation, cost review and
-cloud deployment/rollback drills.
+requires a cost review and cloud deployment, rollback and Redis rotation
+drills. Rotation is prepared as a separate disabled workflow; see
+[operations](OPERATIONS.md#redis-credential-rotation).
 
 ## Workflow and release contract
 

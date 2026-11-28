@@ -1,8 +1,8 @@
 # Operational readiness
 
 M4.4 monitoring is prepared in code; no resources, subscriptions or notification
-changes have been deployed. Redis rotation and the cost/readiness report remain
-planned. M4 remains open until live operational acceptance.
+changes have been deployed. Coordinated Redis rotation is prepared as disabled
+code; the cost/readiness report remains planned. M4 remains open until live operational acceptance.
 
 ## Monitoring
 
@@ -68,6 +68,22 @@ message bodies into tickets or public artifacts.
   disable notification actions through the reviewed infrastructure path if needed,
   perform maintenance, verify health, then restore actions. Do not change thresholds
   merely to suppress a real failure. Never overlap maintenance with a release.
+
+## Redis credential rotation
+
+Rotation is prepared but disabled ([ADR 0019](adr/0019-coordinated-redis-rotation.md)). It has not been run against AWS.
+
+**One-time activation:** deploy the access stack, then create a GitHub `maintenance` environment with required reviewers and exactly one deployment branch policy, for `main`. Set the environment variables `AWS_ACCOUNT_ID` and `AWS_MAINTENANCE_ROLE_ARN` (the `MaintenanceRoleArn` output). Set the repository variable `AWS_MAINTENANCE_ENABLED=true` only for a planned window.
+
+**Run:**
+
+1. Confirm that both services run one healthy task and that no release is in progress. The workflow shares the release concurrency group, so a queued release waits.
+2. Generate a new UUID, record it with the planned window, and dispatch **Rotate Redis credential** with it.
+3. The workflow stores a pending token, probes it, has the cache accept both tokens, promotes the secret, redeploys the API and worker, waits for fresh readiness, retires the old token, probes again and clears the labels. The `rotation-<run>` artifact records each step by name only.
+
+**Interrupted run:** until the final step, both tokens are accepted, so service keeps working. Don't edit secret labels or the cache by hand. Fix the cause (permissions, an unhealthy service, an AWS outage) and dispatch again with **the same UUID**: the runner reads the AWS state and resumes. A different UUID is refused while a rotation is pending, and releases are refused until the rotation finishes.
+
+**Never** rotate the Secrets Manager value alone, modify the cache token outside this workflow, or run it while services are scaled to zero. A probe exit code of 2 means Redis rejected the token, which is expected before the cache accepts it.
 
 These metrics establish infrastructure visibility, not proof of NFR-3's end-to-end
 p95 latency or live model quality. Live acceptance must test notification delivery,
