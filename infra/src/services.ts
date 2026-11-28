@@ -174,6 +174,9 @@ function serviceOutputs(
   new CfnOutput(stack, "RuntimeCredentialSecretArn", { value: credential.secretArn });
   new CfnOutput(stack, "ReleaseSha", { value: release.app });
   const outputs = {
+    RedisCredentialSecretArn: ctx.data.credential.secretArn,
+    RedisReplicationGroupId: ctx.data.cache.ref,
+    RedisEndpoint: ctx.data.cache.attrPrimaryEndPointAddress,
     MigrationRelease: release.migration,
     ClusterArn: platform.cluster.clusterArn,
     ApiRepositoryUri: platform.api.repositoryUri,
