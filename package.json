@@ -65,5 +65,8 @@
     "yaml": "^2.9.1",
     "@frontdesk/api": "0.1.0",
     "@frontdesk/worker": "0.1.0"
+  },
+  "overrides": {
+    "effect": "^3.22.5"
   }
 }
