@@ -87,7 +87,8 @@ async function main() {
       writeFileSync("artifacts/rotation.json", JSON.stringify(report, null, 2) + "\n");
     },
   });
-  console.log(JSON.stringify({ status: "succeeded", rotationId: config.id }));
+  // The rotation ID stays in the run record; logs carry no values read from the environment.
+  console.log(JSON.stringify({ status: "succeeded" }));
 }
 main().catch(() => {
   console.error(
