@@ -5,8 +5,8 @@
   "type": "module",
   "dependencies": {
     "@frontdesk/db": "0.1.0",
-    "bullmq": "^6.7.1",
-    "ioredis": "^6.0.0",
+    "bullmq": "^6.7.10",
+    "ioredis": "^6.1.0",
     "zod": "^4.6.7",
     "@frontdesk/agent": "0.1.0",
     "@frontdesk/channels": "0.1.0",
